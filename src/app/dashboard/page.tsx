@@ -11,9 +11,18 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import Toast from '@/components/Toast'
 import LogoLoader from '@/components/LogoLoader'
 
+interface ManagedSubscription {
+  id: string
+  list_id: string
+  created_at: string
+  lists: { name: string; token: string } | null
+}
+
 export default function Dashboard() {
   const router = useRouter()
   const [lists, setLists] = useState<List[]>([])
+  const [managedSubscriptions, setManagedSubscriptions] = useState<ManagedSubscription[]>([])
+  const [subscriptionActionId, setSubscriptionActionId] = useState<string | null>(null)
   const [listClickCounts, setListClickCounts] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
   const [showCreateForm, setShowCreateForm] = useState(false)
@@ -124,6 +133,21 @@ export default function Dashboard() {
       return
     }
 
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session?.access_token) {
+      try {
+        const response = await fetch('/api/subscriptions', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+        if (response.ok) {
+          const result = await response.json()
+          setManagedSubscriptions((result.subscriptions || []) as ManagedSubscription[])
+        }
+      } catch (error) {
+        console.error('Error loading subscriptions:', error)
+      }
+    }
+
     const { data, error } = await supabase
       .from('lists')
       .select('*')
@@ -157,6 +181,31 @@ export default function Dashboard() {
   const handleSignOut = async () => {
     await supabase.auth.signOut()
     router.push('/')
+  }
+
+  const handleUnsubscribe = async (subscription: ManagedSubscription) => {
+    setSubscriptionActionId(subscription.id)
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session?.access_token) throw new Error('Please sign in again to manage subscriptions.')
+
+      const response = await fetch(`/api/subscriptions?list_id=${encodeURIComponent(subscription.list_id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      })
+      if (!response.ok) throw new Error('Failed to unsubscribe. Please try again.')
+
+      setManagedSubscriptions(current => current.filter(item => item.id !== subscription.id))
+      setToastMessage(`Unsubscribed from ${subscription.lists?.name || 'the list'}.`)
+      setToastType('success')
+      setShowToast(true)
+    } catch (error) {
+      setToastMessage(error instanceof Error ? error.message : 'Failed to unsubscribe. Please try again.')
+      setToastType('error')
+      setShowToast(true)
+    } finally {
+      setSubscriptionActionId(null)
+    }
   }
 
   const handleCreateList = async (e: React.FormEvent) => {
@@ -486,6 +535,44 @@ export default function Dashboard() {
             ))}
           </div>
         )}
+
+        {!loading && <section className="mt-10">
+          <div className="mb-4">
+            <h2 className="text-2xl font-bold text-gray-900">List subscriptions</h2>
+            <p className="text-gray-600 mt-1">Email updates for lists you follow using your account email.</p>
+          </div>
+          {managedSubscriptions.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-gray-200 p-6 text-gray-600 shadow-sm">
+              You’re not subscribed to any lists with your account email.
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {managedSubscriptions.map(subscription => (
+                <div key={subscription.id} className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <h3 className="font-semibold text-gray-900">{subscription.lists?.name || 'Wish list'}</h3>
+                    <p className="text-sm text-gray-500">Subscribed {new Date(subscription.created_at).toLocaleDateString()}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {subscription.lists?.token && (
+                      <Link href={`/list/${subscription.lists.token}`} className="text-sm text-emerald-700 hover:text-emerald-800 font-medium">
+                        View list
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleUnsubscribe(subscription)}
+                      disabled={subscriptionActionId === subscription.id}
+                      className="px-4 py-2 border border-red-200 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-50 text-sm font-medium"
+                    >
+                      {subscriptionActionId === subscription.id ? 'Unsubscribing...' : 'Unsubscribe'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>}
       </main>
 
       {/* Dialogs */}

@@ -31,12 +31,13 @@ export default function SubscriptionDialog({
         body: JSON.stringify({ list_id: listId, email: email.trim() })
       })
 
+      const result = await response.json()
       if (!response.ok) {
-        throw new Error('Failed to subscribe')
+        throw new Error(result.error || 'Failed to subscribe')
       }
 
       setStatus('success')
-      setMessage('Check your email to verify your subscription!')
+      setMessage(result.message || 'Check your email to verify your subscription!')
       setEmail('')
       
       // Close dialog after 2 seconds

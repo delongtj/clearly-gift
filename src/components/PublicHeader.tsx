@@ -9,11 +9,21 @@ export default function PublicHeader() {
   const [user, setUser] = useState<boolean | null>(null)
 
   useEffect(() => {
+    let active = true
     const checkAuth = async () => {
       const { data } = await supabase.auth.getUser()
-      setUser(!!data.user)
+      if (active) setUser(!!data.user)
     }
     checkAuth()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(!!session?.user)
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
   }, [])
 
   return (
@@ -31,7 +41,7 @@ export default function PublicHeader() {
             <span className="text-2xl font-bold text-gray-900">clearly.gift</span>
           </Link>
           <div className="flex items-center space-x-3">
-            {user ? (
+            {user === null ? null : user ? (
               <Link href="/dashboard" className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium shadow-sm hover:shadow-md transition-all active:scale-95">
                 Dashboard
               </Link>
@@ -40,7 +50,7 @@ export default function PublicHeader() {
                 Sign In
               </Link>
             )}
-            {!user && (
+            {user === false && (
               <Link href="/auth" className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 font-medium shadow-sm hover:shadow-md transition-all active:scale-95">
                 Get Started
               </Link>

@@ -20,6 +20,81 @@ function generateToken(): string {
          Math.random().toString(36).substring(2, 15)
 }
 
+// GET /api/subscriptions - List verified subscriptions for the signed-in user's email
+// GET /api/subscriptions?list_id=... - Check one list subscription
+export async function GET(request: NextRequest) {
+  const authorization = request.headers.get('authorization')
+  const accessToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]
+  const listId = request.nextUrl.searchParams.get('list_id')
+
+  if (!accessToken) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser(accessToken)
+  if (authError || !user?.email) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  let query = supabase
+    .from('list_subscriptions')
+    .select(listId ? 'id' : 'id, list_id, created_at, lists(name, token)')
+    .ilike('email', user.email)
+    .not('verified_at', 'is', null)
+
+  if (listId) {
+    const { data: subscription, error } = await query
+      .eq('list_id', listId)
+      .limit(1)
+      .maybeSingle()
+
+    if (error) {
+      console.error('Error checking subscription:', error)
+      return NextResponse.json({ error: 'Failed to check subscription' }, { status: 500 })
+    }
+
+    return NextResponse.json({ subscribed: !!subscription })
+  }
+
+  const { data: subscriptions, error } = await query.order('created_at', { ascending: false })
+  if (error) {
+    console.error('Error loading subscriptions:', error)
+    return NextResponse.json({ error: 'Failed to load subscriptions' }, { status: 500 })
+  }
+
+  return NextResponse.json({ subscriptions: subscriptions || [] })
+}
+
+// DELETE /api/subscriptions?list_id=... - Unsubscribe the signed-in user's email
+export async function DELETE(request: NextRequest) {
+  const authorization = request.headers.get('authorization')
+  const accessToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]
+  const listId = request.nextUrl.searchParams.get('list_id')
+
+  if (!accessToken || !listId) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser(accessToken)
+  if (authError || !user?.email) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const { error } = await supabase
+    .from('list_subscriptions')
+    .delete()
+    .eq('list_id', listId)
+    .ilike('email', user.email)
+    .not('verified_at', 'is', null)
+
+  if (error) {
+    console.error('Error unsubscribing:', error)
+    return NextResponse.json({ error: 'Failed to unsubscribe' }, { status: 500 })
+  }
+
+  return NextResponse.json({ success: true })
+}
+
 // POST /api/subscriptions - Subscribe to a list
 export async function POST(request: NextRequest) {
   try {
@@ -55,13 +130,30 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const { data: verifiedSubscription } = await supabase
+      .from('list_subscriptions')
+      .select('id')
+      .eq('list_id', list_id)
+      .ilike('email', email.trim())
+      .not('verified_at', 'is', null)
+      .limit(1)
+      .maybeSingle()
+
+    if (verifiedSubscription) {
+      return NextResponse.json({
+        success: true,
+        alreadySubscribed: true,
+        message: 'This email is already subscribed to this list.',
+      })
+    }
+
     // Check if email already has a verified subscription
     const { data: existing } = await supabase
       .from('list_subscriptions')
       .select('id')
       .eq('list_id', list_id)
       .eq('email', email)
-      .eq('verified_at', null)
+      .is('verified_at', null)
       .single()
 
     if (existing) {

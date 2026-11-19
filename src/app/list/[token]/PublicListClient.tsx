@@ -23,6 +23,8 @@ export default function PublicListClient({ token }: PublicListClientProps) {
   const [claimingId, setClaimingId] = useState<string | null>(null)
   const [isOwnList, setIsOwnList] = useState(false)
   const [user, setUser] = useState<boolean | null>(null)
+  const [isSubscribed, setIsSubscribed] = useState(false)
+  const [subscriptionActionLoading, setSubscriptionActionLoading] = useState(false)
 
   // Dialog states
   const [showNameInput, setShowNameInput] = useState(false)
@@ -39,12 +41,33 @@ export default function PublicListClient({ token }: PublicListClientProps) {
   }, [token])
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const { data } = await supabase.auth.getUser()
-      setUser(!!data.user)
+    let active = true
+    const updateAuthState = async (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
+      if (!active) return
+      setUser(!!session?.user)
+
+      if (!session?.user || !list?.id || !session.access_token) {
+        setIsSubscribed(false)
+        return
+      }
+
+      const response = await fetch(`/api/subscriptions?list_id=${encodeURIComponent(list.id)}`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      })
+      if (response.ok) {
+        const result = await response.json()
+        if (active) setIsSubscribed(result.subscribed === true)
+      }
     }
-    checkAuth()
-  }, [])
+    supabase.auth.getSession().then(({ data: { session } }) => updateAuthState(session))
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      updateAuthState(session)
+    })
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [list?.id])
 
   // Subscribe to real-time changes
   useEffect(() => {
@@ -222,6 +245,36 @@ export default function PublicListClient({ token }: PublicListClientProps) {
     })
   }
 
+  const handleSubscriptionClick = async () => {
+    if (!isSubscribed) {
+      setShowSubscriptionDialog(true)
+      return
+    }
+
+    setSubscriptionActionLoading(true)
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session?.access_token || !list?.id) throw new Error('Sign in to manage this subscription.')
+
+      const response = await fetch(`/api/subscriptions?list_id=${encodeURIComponent(list.id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      })
+      if (!response.ok) throw new Error('Failed to unsubscribe. Please try again.')
+
+      setIsSubscribed(false)
+      setToastMessage('You are unsubscribed from changes to this list.')
+      setToastType('success')
+      setShowToast(true)
+    } catch (error) {
+      setToastMessage(error instanceof Error ? error.message : 'Failed to unsubscribe. Please try again.')
+      setToastType('error')
+      setShowToast(true)
+    } finally {
+      setSubscriptionActionLoading(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="bg-gray-50 flex items-center justify-center flex-1">
@@ -246,19 +299,22 @@ export default function PublicListClient({ token }: PublicListClientProps) {
 
   if (isOwnList) {
     return (
-      <div className="bg-gray-50 flex items-center justify-center flex-1">
-        <div className="text-center max-w-md mx-auto px-4">
-          <div className="text-6xl mb-4">👀</div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-3">No peeking!</h1>
-          <p className="text-gray-600 mb-6">
-            You can't view your own list because it shows which gifts have been claimed. That would ruin the surprise! 🎁
-          </p>
-          <Link
-            href="/dashboard"
-            className="inline-block px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
-          >
-            Go to Dashboard
-          </Link>
+      <div className="bg-gray-50 flex flex-col flex-1">
+        <PublicHeader />
+        <div className="flex items-center justify-center flex-1">
+          <div className="text-center max-w-md mx-auto px-4">
+            <div className="text-6xl mb-4">👀</div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-3">No peeking!</h1>
+            <p className="text-gray-600 mb-6">
+              You can't view your own list because it shows which gifts have been claimed. That would ruin the surprise! 🎁
+            </p>
+            <Link
+              href="/dashboard"
+              className="inline-block px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
+            >
+              Go to Dashboard
+            </Link>
+          </div>
         </div>
       </div>
     )
@@ -277,10 +333,11 @@ export default function PublicListClient({ token }: PublicListClientProps) {
         {list.view_count || 0} view{(list.view_count || 0) !== 1 ? 's' : ''}
         </div>
         <button
-        onClick={() => setShowSubscriptionDialog(true)}
-        className="text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 rounded-full transition-colors whitespace-nowrap"
+        onClick={handleSubscriptionClick}
+        disabled={subscriptionActionLoading}
+        className="text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 px-4 py-1.5 rounded-full transition-colors whitespace-nowrap"
         >
-        Subscribe to Changes
+        {subscriptionActionLoading ? 'Updating...' : isSubscribed ? 'Unsubscribe from Changes' : 'Subscribe to Changes'}
         </button>
         </div>
         </div>
@@ -377,7 +434,7 @@ export default function PublicListClient({ token }: PublicListClientProps) {
         )}
         </main>
 
-        {!user && (
+        {user === false && (
          <section className="max-w-4xl mx-auto px-4 py-12">
            <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center shadow-sm">
              <h2 className="text-2xl font-bold text-gray-900 mb-3">Create your own wish list</h2>
