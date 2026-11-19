@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import LogoLoader from '@/components/LogoLoader';
 
 function VerifySubscriptionContent() {
   const router = useRouter();
@@ -34,15 +35,15 @@ function VerifySubscriptionContent() {
   }, [searchParams, router]);
 
   return (
-    <div className="flex items-center justify-center flex-1">
-      <p>Verifying your subscription...</p>
+    <div className="flex items-center justify-center flex-1" aria-live="polite">
+      <LogoLoader label="Verifying your subscription" />
     </div>
   );
 }
 
 export default function VerifySubscriptionPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center flex-1"><p>Loading...</p></div>}>
+    <Suspense fallback={<LogoLoader className="flex-1" />}>
       <VerifySubscriptionContent />
     </Suspense>
   );

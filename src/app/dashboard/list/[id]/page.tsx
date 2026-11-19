@@ -11,6 +11,7 @@ import type { List, Item } from '@/types/database'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import SuggestionsDialog from '@/components/SuggestionsDialog'
 import Toast from '@/components/Toast'
+import LogoLoader from '@/components/LogoLoader'
 import type { GiftSuggestion } from '@/lib/gemini'
 import { isMeaningfulItem } from '@/lib/item-quality'
 
@@ -317,7 +318,7 @@ export default function EditListPage() {
   if (loading) {
     return (
       <div className="bg-gray-50 flex items-center justify-center flex-1">
-        <p className="text-gray-600">Loading...</p>
+        <LogoLoader />
       </div>
     )
   }

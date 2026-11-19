@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import LogoLoader from '@/components/LogoLoader';
 
 function UnsubscribeContent() {
   const router = useRouter();
@@ -36,15 +37,15 @@ function UnsubscribeContent() {
   }, [searchParams, router]);
 
   return (
-    <div className="flex items-center justify-center flex-1">
-      <p>Unsubscribing...</p>
+    <div className="flex items-center justify-center flex-1" aria-live="polite">
+      <LogoLoader label="Unsubscribing" />
     </div>
   );
 }
 
 export default function UnsubscribePage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center flex-1"><p>Loading...</p></div>}>
+    <Suspense fallback={<LogoLoader className="flex-1" />}>
       <UnsubscribeContent />
     </Suspense>
   );

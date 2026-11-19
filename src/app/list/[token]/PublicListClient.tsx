@@ -10,6 +10,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import InputDialog from '@/components/InputDialog'
 import SubscriptionDialog from '@/components/SubscriptionDialog'
 import Toast from '@/components/Toast'
+import LogoLoader from '@/components/LogoLoader'
 
 interface PublicListClientProps {
   token: string
@@ -224,7 +225,7 @@ export default function PublicListClient({ token }: PublicListClientProps) {
   if (loading) {
     return (
       <div className="bg-gray-50 flex items-center justify-center flex-1">
-        <p className="text-gray-600">Loading...</p>
+        <LogoLoader />
       </div>
     )
   }
