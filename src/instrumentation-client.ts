@@ -1,11 +1,11 @@
 import posthog from "posthog-js";
 
 const projectToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
 
-if (projectToken && host) {
+if (projectToken) {
   posthog.init(projectToken, {
-    api_host: host,
+    api_host: "/cg",
+    ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     capture_pageview: "history_change",
     capture_pageleave: true,
