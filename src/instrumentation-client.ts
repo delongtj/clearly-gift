@@ -6,6 +6,7 @@ const host = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 if (projectToken) {
   posthog.init(projectToken, {
     api_host: host,
+    asset_host: host,
     ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     capture_pageview: "history_change",
