@@ -346,10 +346,10 @@ export default async (req: any, context: any) => {
         .from('list_subscription_batches')
         .select('last_event_at')
         .eq('list_subscription_id', subscription.id)
-        .eq('sent_at', null)
+        .is('sent_at', null)
         .order('created_at', { ascending: false })
         .limit(1)
-        .single()
+        .maybeSingle()
 
       const sinceTime = lastBatch?.last_event_at || oneHourAgo
 
