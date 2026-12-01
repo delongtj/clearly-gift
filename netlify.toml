@@ -4,27 +4,6 @@
   publish = ".next"
 
 [[redirects]]
-  from = "/cg/static/*"
-  to = "https://us-assets.i.posthog.com/static/:splat"
-  host = "us-assets.i.posthog.com"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/cg/array/*"
-  to = "https://us-assets.i.posthog.com/array/:splat"
-  host = "us-assets.i.posthog.com"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/cg/*"
-  to = "https://us.i.posthog.com/:splat"
-  host = "us.i.posthog.com"
-  status = 200
-  force = true
-
-[[redirects]]
   from = "/unsubscribe"
   to = "/.netlify/functions/unsubscribe-handler"
   status = 200
