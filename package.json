@@ -18,6 +18,7 @@
     "cheerio": "^1.1.2",
     "nanoid": "^5.1.6",
     "next": "^15.5.29",
+    "posthog-js": "^1.456.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-markdown": "^10.1.0",

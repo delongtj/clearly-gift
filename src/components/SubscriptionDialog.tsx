@@ -1,5 +1,6 @@
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { useState } from 'react'
+import { trackAnalyticsEvent } from '@/lib/analytics'
 
 interface SubscriptionDialogProps {
   isOpen: boolean
@@ -36,6 +37,7 @@ export default function SubscriptionDialog({
         throw new Error(result.error || 'Failed to subscribe')
       }
 
+      trackAnalyticsEvent('list_change_subscription_requested', { list_id: listId })
       setStatus('success')
       setMessage(result.message || 'Check your email to verify your subscription!')
       setEmail('')

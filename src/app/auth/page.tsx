@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
+import { trackAnalyticsEvent } from '@/lib/analytics'
 import Link from 'next/link'
 import PublicHeader from '@/components/PublicHeader'
 
@@ -28,6 +29,7 @@ export default function AuthPage() {
 
       if (error) throw error
 
+      trackAnalyticsEvent('sign_in_link_requested')
       setStage('code')
       setMessage({
         type: 'success',

@@ -1,5 +1,6 @@
 import { createClient as createBrowserClient } from '@supabase/supabase-js'
 import { processUrl, generateListToken } from '@/utils/url-processor'
+import { trackAnalyticsEvent } from '@/lib/analytics'
 import { 
   trackItemAdded, 
   trackItemRemoved, 
@@ -177,6 +178,11 @@ export class DatabaseService {
     // Track subscription event
     const typedData = data as Item
     await trackItemAdded(listId, typedData.id, name)
+    trackAnalyticsEvent('item_added', {
+      list_id: listId,
+      item_id: typedData.id,
+      has_link: Boolean(url),
+    })
 
     return typedData
   }
@@ -217,6 +223,13 @@ export class DatabaseService {
     const typedItem = item as { list_id: string; name: string } | null
     if (typedItem && (updates.name || updates.description || updates.url)) {
       await trackItemUpdated(typedItem.list_id, id, typedItem.name, updates)
+      trackAnalyticsEvent('item_updated', {
+        list_id: typedItem.list_id,
+        item_id: id,
+        changed_name: updates.name !== undefined,
+        changed_description: updates.description !== undefined,
+        changed_url: updates.url !== undefined,
+      })
     }
 
     return true
@@ -249,6 +262,11 @@ export class DatabaseService {
     const typedItem = item as { list_id: string; name: string; claimed_at: string | null } | null
     if (typedItem && !typedItem.claimed_at) {
       await trackItemClaimed(typedItem.list_id, id, typedItem.name, claimedBy || 'Anonymous')
+      trackAnalyticsEvent('item_claimed', {
+        list_id: typedItem.list_id,
+        item_id: id,
+        claimer_authenticated: Boolean((await this.supabase.auth.getUser()).data.user),
+      })
     }
 
     return true
@@ -280,6 +298,10 @@ export class DatabaseService {
     const typedItem = item as { list_id: string; name: string; claimed_at: string | null } | null
     if (typedItem && typedItem.claimed_at) {
       await trackItemUnclaimed(typedItem.list_id, id, typedItem.name)
+      trackAnalyticsEvent('item_unclaimed', {
+        list_id: typedItem.list_id,
+        item_id: id,
+      })
     }
 
     return true
@@ -306,6 +328,7 @@ export class DatabaseService {
       return false
     }
 
+    trackAnalyticsEvent('item_link_clicked', { item_id: id })
     return true
   }
 
@@ -331,6 +354,13 @@ export class DatabaseService {
     if (error) {
       console.error('[DATABASE] Error deleting item:', error)
       return false
+    }
+
+    if (typedItem) {
+      trackAnalyticsEvent('item_removed', {
+        list_id: typedItem.list_id,
+        item_id: id,
+      })
     }
 
     return true

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { db } from '@/lib/database'
+import { trackAnalyticsEvent } from '@/lib/analytics'
 import type { List, Item } from '@/types/database'
 import PublicHeader from '@/components/PublicHeader'
 import ConfirmDialog from '@/components/ConfirmDialog'
@@ -163,6 +164,8 @@ export default function PublicListClient({ token }: PublicListClientProps) {
       return
     }
 
+    trackAnalyticsEvent('list_viewed', { list_id: list.id })
+
     // Load items
     const { data: itemsData, error: itemsError } = await supabase
       .from('items')
@@ -240,6 +243,12 @@ export default function PublicListClient({ token }: PublicListClientProps) {
   }
 
   const trackItemClick = (itemId: string) => {
+    if (list) {
+      trackAnalyticsEvent('item_link_clicked', {
+        list_id: list.id,
+        item_id: itemId,
+      })
+    }
     supabase.rpc('increment_item_click_count', { item_id: itemId } as any).then(({ error }) => {
       if (error) console.error('Error incrementing click count:', error)
     })
@@ -263,6 +272,7 @@ export default function PublicListClient({ token }: PublicListClientProps) {
       if (!response.ok) throw new Error('Failed to unsubscribe. Please try again.')
 
       setIsSubscribed(false)
+      trackAnalyticsEvent('list_change_subscription_cancelled', { list_id: list.id })
       setToastMessage('You are unsubscribed from changes to this list.')
       setToastType('success')
       setShowToast(true)

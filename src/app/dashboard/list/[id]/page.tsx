@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import { db } from '@/lib/database'
+import { trackAnalyticsEvent } from '@/lib/analytics'
 import { processUrlAction, fetchMetadataAction } from '@/app/actions'
 import type { List, Item } from '@/types/database'
 import ConfirmDialog from '@/components/ConfirmDialog'
@@ -292,6 +293,7 @@ export default function EditListPage() {
     if (!list) return
     const url = `${window.location.origin}/list/${list.token}`
     navigator.clipboard.writeText(url)
+    trackAnalyticsEvent('share_link_copied', { location: 'list_editor' })
     setToastMessage('Share link copied to clipboard!')
     setToastType('success')
     setShowToast(true)

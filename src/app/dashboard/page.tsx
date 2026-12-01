@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { supabase } from '@/lib/supabase'
 import { generateListToken } from '@/utils/url-processor'
+import { trackAnalyticsEvent } from '@/lib/analytics'
 import type { List } from '@/types/database'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import Toast from '@/components/Toast'
@@ -196,6 +197,9 @@ export default function Dashboard() {
       if (!response.ok) throw new Error('Failed to unsubscribe. Please try again.')
 
       setManagedSubscriptions(current => current.filter(item => item.id !== subscription.id))
+      trackAnalyticsEvent('list_change_subscription_cancelled', {
+        list_id: subscription.list_id,
+      })
       setToastMessage(`Unsubscribed from ${subscription.lists?.name || 'the list'}.`)
       setToastType('success')
       setShowToast(true)
@@ -237,6 +241,7 @@ export default function Dashboard() {
     } else {
       setLists([data as List, ...lists])
       setListClickCounts(prev => ({ ...prev, [(data as List).id]: 0 }))
+      trackAnalyticsEvent('list_created', { list_id: (data as List).id })
       setNewListName('')
       setShowCreateForm(false)
     }
@@ -258,6 +263,7 @@ export default function Dashboard() {
       alert('Failed to update list. Please try again.')
     } else {
       setLists(lists.map(l => l.id === listId ? { ...l, name: editListName.trim() } : l))
+      trackAnalyticsEvent('list_renamed', { list_id: listId })
       setEditingListId(null)
       setEditListName('')
     }
@@ -284,6 +290,7 @@ export default function Dashboard() {
       setShowToast(true)
     } else {
       setLists(lists.filter(l => l.id !== listToDelete.id))
+      trackAnalyticsEvent('list_deleted', { list_id: listToDelete.id })
       setListClickCounts(prev => {
         const newCounts = { ...prev }
         delete newCounts[listToDelete.id]
@@ -306,6 +313,7 @@ export default function Dashboard() {
   const copyShareLink = (token: string) => {
     const url = `${window.location.origin}/list/${token}`
     navigator.clipboard.writeText(url)
+    trackAnalyticsEvent('share_link_copied', { location: 'dashboard' })
     setToastMessage('Share link copied to clipboard!')
     setToastType('success')
     setShowToast(true)
