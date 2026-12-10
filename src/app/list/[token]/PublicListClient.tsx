@@ -430,12 +430,10 @@ export default function PublicListClient({ token }: PublicListClientProps) {
                         {item.claimed_at && (
                           <span title={new Date(item.claimed_at).toLocaleString()}>· Claimed {formatItemDate(item.claimed_at)}</span>
                         )}
+                        {item.url && item.click_count != null && (
+                          <span>· {item.click_count} click{item.click_count !== 1 ? 's' : ''}</span>
+                        )}
                       </div>
-                      {item.url && item.click_count != null && !item.claimed_at && (
-                        <div className="text-xs text-gray-500">
-                          {item.click_count} click{item.click_count !== 1 ? 's' : ''}
-                        </div>
-                      )}
                     </div>
                     <div className="ml-4 flex flex-col gap-2 flex-shrink-0">
                        {item.claimed_at ? (
