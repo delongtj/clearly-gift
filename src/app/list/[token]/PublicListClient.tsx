@@ -36,6 +36,9 @@ export default function PublicListClient({ token }: PublicListClientProps) {
   const [showToast, setShowToast] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
   const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('success')
+  const availableItems = items.filter((item) => !item.claimed_at)
+  const claimedItems = items.filter((item) => item.claimed_at)
+  const orderedItems = [...availableItems, ...claimedItems]
 
   useEffect(() => {
     loadList()
@@ -363,9 +366,16 @@ export default function PublicListClient({ token }: PublicListClientProps) {
           </div>
         ) : (
           <div className="space-y-4">
-          {items.map((item) => (
+          {orderedItems.map((item, index) => (
+          <div key={item.id} className="space-y-4">
+          {index === availableItems.length && claimedItems.length > 0 && (
+            <div className="flex items-center gap-4 pt-2" aria-label="Claimed items">
+              <hr className="flex-1 border-gray-200" />
+              <h2 className="text-sm font-medium text-gray-500">Claimed items</h2>
+              <hr className="flex-1 border-gray-200" />
+            </div>
+          )}
           <div
-          key={item.id}
           className={`bg-white rounded-2xl border transition-all duration-300 ${
           item.claimed_at 
           ? 'border-gray-200 bg-gray-50 shadow-sm' 
@@ -439,6 +449,7 @@ export default function PublicListClient({ token }: PublicListClientProps) {
                   </div>
                 </div>
               </div>
+          </div>
             ))}
           </div>
         )}
