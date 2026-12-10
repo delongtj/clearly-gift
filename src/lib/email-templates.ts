@@ -88,10 +88,6 @@ export function generateNotificationEmail(
       padding-bottom: 8px;
       border-bottom: 2px solid #e5e7eb;
     }
-    .section-icon {
-      margin-right: 8px;
-      font-size: 18px;
-    }
     .item-list {
       list-style: none;
       margin: 0;
@@ -209,7 +205,6 @@ export function generateNotificationEmail(
           ? `
         <div class="section">
           <div class="section-title">
-            <span class="section-icon">📝</span>
             New items (${summary.item_added.length})
           </div>
           <ul class="item-list">
@@ -226,7 +221,6 @@ export function generateNotificationEmail(
           ? `
         <div class="section">
           <div class="section-title">
-            <span class="section-icon">✅</span>
             Items claimed (${summary.item_claimed.length})
           </div>
           <ul class="item-list">
@@ -251,7 +245,6 @@ export function generateNotificationEmail(
           ? `
         <div class="section">
           <div class="section-title">
-            <span class="section-icon">↩️</span>
             Items unclaimed (${summary.item_unclaimed.length})
           </div>
           <ul class="item-list">
@@ -268,7 +261,6 @@ export function generateNotificationEmail(
           ? `
         <div class="section">
           <div class="section-title">
-            <span class="section-icon">🗑️</span>
             Removed items (${summary.item_removed.length})
           </div>
           <ul class="item-list">

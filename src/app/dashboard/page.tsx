@@ -411,7 +411,7 @@ export default function Dashboard() {
           </div>
         ) : lists.length === 0 && !showCreateForm ? (
           <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center shadow-sm">
-            <div className="text-5xl mb-4">🎁</div>
+            <svg className="mx-auto mb-4 h-12 w-12" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 21h30v22H9z" fill="#1f2937"/><path d="M7 16h34v8H7z" fill="#059669"/><path d="M21 16h6v27h-6z" fill="#059669"/><path d="M24 16c-8 0-12-3-12-7 0-3 2-5 5-5 5 0 7 7 7 12Z" stroke="#059669" strokeWidth="2.5"/><path d="M24 16c8 0 12-3 12-7 0-3-2-5-5-5-5 0-7 7-7 12Z" stroke="#1f2937" strokeWidth="2.5"/></svg>
             <h2 className="text-2xl font-semibold text-gray-900 mb-3">Create your first list</h2>
             <p className="text-gray-600 mb-8 text-lg">
               Share your wishlist. Keep the surprise.

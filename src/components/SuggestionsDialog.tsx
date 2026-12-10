@@ -118,16 +118,13 @@ export default function SuggestionsDialog({
 
             {error && !loading && (
               <div className="text-center py-8">
-                <div className="text-3xl mb-3">
-                  {error.includes('wait') ? '⏳' : '😔'}
-                </div>
+                <svg className="mx-auto mb-3 h-8 w-8 text-emerald-700" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2"/><path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 <p className="text-sm text-gray-600">{error}</p>
               </div>
             )}
 
             {!loading && !error && suggestions.length === 0 && (
               <div className="text-center py-8">
-                <div className="text-3xl mb-3">✨</div>
                 <p className="text-sm text-gray-600">
                   {addedNames.size > 0
                     ? "You've added all the suggestions! Generate more or close this dialog."

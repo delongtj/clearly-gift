@@ -477,7 +477,7 @@ export default function EditListPage() {
         {/* Items List */}
         {items.length === 0 && !showAddForm ? (
           <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center shadow-sm">
-            <div className="text-5xl mb-4">✏️</div>
+            <svg className="mx-auto mb-4 h-12 w-12 text-emerald-600" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="7" width="32" height="36" rx="4" stroke="currentColor" strokeWidth="3"/><path d="M16 17h16M16 25h16M16 33h9" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><path d="m29 34 9-9 4 4-9 9-5 1 1-5Z" fill="white" stroke="#1f2937" strokeWidth="2" strokeLinejoin="round"/></svg>
             <h2 className="text-2xl font-semibold text-gray-900 mb-3">No items yet</h2>
             <p className="text-gray-600 mb-8">
               Add your first item to get started

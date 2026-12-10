@@ -9,7 +9,6 @@ export interface GuideFrontmatter {
   author: string
   slug: string
   featured: boolean | string
-  emoji?: string
   heroImage?: string
   heroImageCredit?: string
 }
@@ -24,34 +23,6 @@ export interface Guide extends GuideMetadata {
 }
 
 const GUIDES_DIR = path.join(process.cwd(), 'content/guides')
-
-export const categoryEmoji: Record<string, string> = {
-  'Kids & Family': '🧸',
-  'Technology': '💻',
-  'Coffee & Kitchen': '☕',
-  'Sports & Fitness': '🏃‍♀️',
-  'Kitchen & Cooking': '🍳',
-  'Gaming': '🎮',
-  'Books & Reading': '📚',
-  'Fitness & Wellness': '💪',
-  'Beverages & Wine': '🍷',
-  'Pets': '🐕',
-  'Baby & Parenting': '👶',
-  'Garden & Outdoors': '🌱',
-  'Travel': '✈️',
-  'Arts & Crafts': '🎨',
-  'Photography': '📸',
-  'Education': '🎓',
-  'Wellness': '🧘',
-  'Cycling': '🚲',
-  'Budget Gifts': '💝',
-  'Teens': '🎸',
-  'Luxury': '💎',
-  'College': '🎓',
-  'Outdoors': '🏕️',
-  'DIY': '🔧',
-  'Home': '🏠',
-}
 
 export const categoryGradient: Record<string, { from: string; to: string; accent: string; textColor: string }> = {
   'Kids & Family':      { from: 'from-pink-50',    to: 'to-purple-100',  accent: '#ec4899', textColor: 'text-pink-800' },
@@ -144,10 +115,6 @@ export function getRelatedGuides(currentSlug: string, category: string, count = 
   const differentCategory = otherGuides.filter(g => g.frontmatter.category !== category)
 
   return [...sameCategory, ...differentCategory].slice(0, count)
-}
-
-export function getEmojiForGuide(guide: Guide | GuideMetadata): string {
-  return guide.frontmatter.emoji || categoryEmoji[guide.frontmatter.category] || '🎁'
 }
 
 export function getGradientForCategory(category: string) {

@@ -317,10 +317,10 @@ export default function PublicListClient({ token }: PublicListClientProps) {
         <PublicHeader />
         <div className="flex items-center justify-center flex-1">
           <div className="text-center max-w-md mx-auto px-4">
-            <div className="text-6xl mb-4">👀</div>
+            <svg className="mx-auto mb-4 h-14 w-14 text-emerald-700" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24Z" stroke="currentColor" strokeWidth="3"/><circle cx="24" cy="24" r="6" stroke="currentColor" strokeWidth="3"/><path d="M10 9 7 6m31 3 3-3" stroke="#1f2937" strokeWidth="3" strokeLinecap="round"/></svg>
             <h1 className="text-3xl font-bold text-gray-900 mb-3">No peeking!</h1>
             <p className="text-gray-600 mb-6">
-              You can't view your own list because it shows which gifts have been claimed. That would ruin the surprise! 🎁
+              You can't view your own list because it shows which gifts have been claimed. That would ruin the surprise!
             </p>
             <Link
               href="/dashboard"
@@ -356,13 +356,13 @@ export default function PublicListClient({ token }: PublicListClientProps) {
         </div>
         </div>
           <p className="text-gray-600 text-sm leading-relaxed">
-            Click "Claim Item" to let others know you're getting this item. 🎁
+            Click "Claim Item" to let others know you're getting this item.
           </p>
         </div>
 
         {items.length === 0 ? (
           <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center shadow-sm">
-            <div className="text-5xl mb-4">📝</div>
+            <svg className="mx-auto mb-4 h-12 w-12 text-emerald-700" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="10" y="8" width="28" height="36" rx="4" stroke="currentColor" strokeWidth="3"/><path d="M18 8V5h12v3M17 19h14M17 27h14M17 35h9" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
             <p className="text-gray-600 text-lg">This list is empty right now.</p>
           </div>
         ) : (

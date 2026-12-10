@@ -7,9 +7,9 @@ import ReactMarkdown from 'react-markdown'
 import GuideDetailHeader from '@/components/GuideDetailHeader'
 import {
   getGuide,
-  getEmojiForGuide,
   getGradientForCategory,
 } from '@/lib/guides'
+import GiftMark from '@/components/GiftMark'
 
 interface GuidePageProps {
   params: {
@@ -79,7 +79,6 @@ export default async function GuidePage({ params }: GuidePageProps) {
     notFound()
   }
 
-  const emoji = getEmojiForGuide(guide)
   const gradient = getGradientForCategory(guide.frontmatter.category)
   const MDXContent = () => {
     return (
@@ -137,7 +136,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
           <div className="relative h-full max-w-4xl mx-auto px-4 flex flex-col justify-end pb-12">
             <div className="flex flex-wrap items-center gap-3 text-sm text-white/90 mb-4">
               <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full font-medium">
-                {emoji} {guide.frontmatter.category}
+                <span className="inline-flex items-center gap-2"><GiftMark className="h-4 w-4" />{guide.frontmatter.category}</span>
               </span>
               <span className="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
                 {new Date(guide.frontmatter.date).toLocaleDateString('en-US', {
@@ -189,7 +188,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
             }}></div>
           </div>
           <div className="relative max-w-4xl mx-auto px-4 text-center">
-            <div className="text-6xl mb-6">{emoji}</div>
+            <GiftMark className="mx-auto mb-6 h-16 w-16" />
             <div className={`flex flex-wrap items-center justify-center gap-3 text-sm ${gradient.textColor} mb-4`}>
               <span className={`bg-white bg-opacity-80 ${gradient.textColor} px-4 py-2 rounded-full font-medium`}>
                 {guide.frontmatter.category}
