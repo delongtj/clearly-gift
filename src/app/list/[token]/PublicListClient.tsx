@@ -393,7 +393,7 @@ export default function PublicListClient({ token }: PublicListClientProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => trackItemClick(item.id)}
-                          className="text-lg font-semibold mb-2 transition-colors text-emerald-600 hover:text-emerald-700 underline"
+                          className="block break-words [overflow-wrap:anywhere] text-lg font-semibold mb-2 transition-colors text-emerald-600 hover:text-emerald-700 underline"
                         >
                           {item.name}
                         </a>
@@ -405,7 +405,7 @@ export default function PublicListClient({ token }: PublicListClientProps) {
                         </h3>
                       )}
                       {item.description && (
-                        <p className={`text-sm mb-3 leading-relaxed ${
+                        <p className={`break-words [overflow-wrap:anywhere] text-sm mb-3 leading-relaxed ${
                           item.claimed_at ? 'text-gray-500' : 'text-gray-600'
                         }`}>
                           {item.description}

@@ -583,9 +583,9 @@ export default function EditListPage() {
                          </button>
                        </div>
                        <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">{item.name}</h3>
+                      <h3 className="break-words [overflow-wrap:anywhere] text-lg font-semibold text-gray-900 mb-1">{item.name}</h3>
                       {item.description && (
-                        <p className="text-gray-600 text-sm mb-2">{item.description}</p>
+                        <p className="break-words [overflow-wrap:anywhere] text-gray-600 text-sm mb-2">{item.description}</p>
                       )}
                       {item.url && (
                       <a
