@@ -587,6 +587,12 @@ export default function EditListPage() {
                       {item.description && (
                         <p className="break-words [overflow-wrap:anywhere] text-gray-600 text-sm mb-2">{item.description}</p>
                       )}
+                      <div className="flex flex-wrap gap-x-2 text-xs text-gray-500 mb-2">
+                        <span title={new Date(item.created_at).toLocaleString()}>Added {new Date(item.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        {new Date(item.updated_at).getTime() - new Date(item.created_at).getTime() > 60_000 && (
+                          <span title={new Date(item.updated_at).toLocaleString()}>· Updated {new Date(item.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        )}
+                      </div>
                       {item.url && (
                       <a
                       href={item.url}

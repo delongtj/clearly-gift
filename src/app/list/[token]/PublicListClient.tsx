@@ -39,6 +39,7 @@ export default function PublicListClient({ token }: PublicListClientProps) {
   const availableItems = items.filter((item) => !item.claimed_at)
   const claimedItems = items.filter((item) => item.claimed_at)
   const orderedItems = [...availableItems, ...claimedItems]
+  const formatItemDate = (value: string) => new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 
   useEffect(() => {
     loadList()
@@ -421,6 +422,15 @@ export default function PublicListClient({ token }: PublicListClientProps) {
                           {item.description}
                         </p>
                       )}
+                      <div className={`flex flex-wrap gap-x-2 text-xs ${item.claimed_at ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <span title={new Date(item.created_at).toLocaleString()}>Added {formatItemDate(item.created_at)}</span>
+                        {new Date(item.updated_at).getTime() - new Date(item.created_at).getTime() > 60_000 && (
+                          <span title={new Date(item.updated_at).toLocaleString()}>· Updated {formatItemDate(item.updated_at)}</span>
+                        )}
+                        {item.claimed_at && (
+                          <span title={new Date(item.claimed_at).toLocaleString()}>· Claimed {formatItemDate(item.claimed_at)}</span>
+                        )}
+                      </div>
                       {item.url && item.click_count != null && !item.claimed_at && (
                         <div className="text-xs text-gray-500">
                           {item.click_count} click{item.click_count !== 1 ? 's' : ''}
